@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// All models MUST include startup_id
+
+model Product {
+  id          String   @id @default(uuid())
+  startup_id  String
+  name        String
+  description String?
+  price       Decimal
+  stock       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([startup_id])
+}
+
+model Order {
+  id          String      @id @default(uuid())
+  startup_id  String
+  customer    String?
+  total       Decimal
+  status      String      @default("PENDING")
+  items       OrderItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([startup_id])
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  productId String
+  quantity  Int
+  price     Decimal
+}
+
+model Log {
+  id         String   @id @default(uuid())
+  startup_id String
+  level      String   // INFO, WARN, ERROR
+  message    String
+  meta       Json?
+  timestamp  DateTime @default(now())
+
+  @@index([startup_id])
+}
+
+model Feedback {
+  id         String   @id @default(uuid())
+  startup_id String
+  userId     String?
+  content    String
+  rating     Int?
+  createdAt  DateTime @default(now())
+
+  @@index([startup_id])
+}

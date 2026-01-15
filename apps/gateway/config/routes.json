@@ -1,0 +1,14 @@
+{
+    "routes": [
+        {
+            "path": "/api",
+            "target": "http://ecommerce-backend:4000",
+            "changeOrigin": true
+        },
+        {
+            "path": "/",
+            "target": "http://ecommerce-frontend:3000",
+            "changeOrigin": true
+        }
+    ]
+}
