@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: startup-{{STARTUP_ID}}
+  labels:
+    startup-id: {{STARTUP_ID}}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      startup-id: {{STARTUP_ID}}
+  template:
+    metadata:
+      labels:
+        startup-id: {{STARTUP_ID}}
+    spec:
+      containers:
+      # n8n Container - Isolated Workflow Engine
+      - name: n8n
+        image: n8nio/n8n:latest
+        ports:
+        - containerPort: 5678
+        env:
+        - name: N8N_BASIC_AUTH_ACTIVE
+          value: "true"
+        - name: N8N_BASIC_AUTH_USER
+          value: "admin"
+        - name: N8N_BASIC_AUTH_PASSWORD
+          value: "{{N8N_PASSWORD}}"
+        - name: DB_TYPE
+          value: "postgresdb"
+        - name: DB_POSTGRESDB_HOST
+          value: "{{DB_HOST}}"
+        - name: DB_POSTGRESDB_PORT
+          value: "5432"
+        - name: DB_POSTGRESDB_DATABASE
+          value: "{{DB_NAME}}"
+        - name: DB_POSTGRESDB_USER
+          value: "{{DB_USER}}"
+        - name: DB_POSTGRESDB_PASSWORD
+          value: "{{DB_PASSWORD}}"
+        # Encryption key must be unique per tenant for security
+        - name: N8N_ENCRYPTION_KEY
+          value: "{{N8N_ENCRYPTION_KEY}}"
+        
+      # Startup Backend (generated code would go here in a real scenario, or a generic runner)
+      # For now, we assume the startup just runs n8n. 
+      # If there was a custom Node app, we'd add another container or a separate deployment.
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: startup-{{STARTUP_ID}}-svc
+spec:
+  selector:
+    startup-id: {{STARTUP_ID}}
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 5678

@@ -1,0 +1,76 @@
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id       String   @default(cuid()) @id
+  email    String   @unique
+  password String
+  role     Role
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+model Review {
+  id          String   @default(cuid()) @id
+  userId      String
+  productId   String
+  rating      Decimal
+  comment     String
+  createdAt   DateTime @default(now())
+
+  user       User @relation(fields: [userId], references: [id])
+  product    Product @relation(fields: [productId], references: [id])
+}
+
+model Order {
+  id          String   @default(cuid()) @id
+  userId      String
+  total       Decimal
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime?
+
+  user       User @relation(fields: [userId], references: [id])
+
+  orderItems  OrderItem[]
+}
+
+model Product {
+  id         String   @default(cuid()) @id
+  name       String
+  description String?
+  price      Decimal
+  stockCount Int
+  createdAt  DateTime @default(now())
+}
+
+model Inventory {
+  id        String @default(cuid()) @id
+  productId String
+  quantity  Int
+
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model OrderItem {
+  id          String   @default(cuid()) @id
+  orderId     String
+  productId   String
+  quantity    Int
+  price       Decimal
+  createdAt   DateTime @default(now())
+
+  order      Order @relation(fields: [orderId], references: [id])
+  product    Product @relation(fields: [productId], references: [id])
+}
+        

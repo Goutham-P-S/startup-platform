@@ -1,0 +1,54 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// This is your prisma schema file,
+// please note that you need to create a new file in the root of your project and name it `schema.prisma`
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      String
+  createdAt DateTime @default(now())
+
+  reviews Review[]
+  orders  Order[]
+}
+
+model Product {
+  id          Int     @id @default(autoincrement())
+  name        String
+  price       Decimal
+  stock       Int
+  description String
+
+  reviews Review[]
+  orders  Order[]
+}
+
+model Review {
+  id        Int    @id @default(autoincrement())
+  productId Int
+  userId    Int
+  rating    Int
+  comment   String
+
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model Order {
+  id        Int    @id @default(autoincrement())
+  productId Int
+  userId    Int
+  quantity  Int
+  status    String
+
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}

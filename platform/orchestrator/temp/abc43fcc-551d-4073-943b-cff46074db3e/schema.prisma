@@ -1,0 +1,56 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  role      String
+  createdAt DateTime @default(now())
+  Item      Item[]
+  Review    Review[]
+}
+
+model Item {
+  id            String    @id @default(cuid())
+  name          String
+  description   String
+  price         Decimal
+  stockQuantity Int
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  reviews       Review[]
+  Category      Category? @relation(fields: [categoryId], references: [id])
+  categoryId    String?
+  Brand         Brand?    @relation(fields: [brandId], references: [id])
+  brandId       String?
+}
+
+model Category {
+  id    String @id @default(cuid())
+  name  String
+  items Item[]
+}
+
+model Brand {
+  id      String @id @default(cuid())
+  name    String
+  logoUrl String
+  items   Item[]
+}
+
+model Review {
+  id      String  @id @default(cuid())
+  rating  Decimal
+  comment String
+  itemId  String
+  item    Item    @relation(fields: [itemId], references: [id])
+  userId  String
+  user    User    @relation(fields: [userId], references: [id])
+}
